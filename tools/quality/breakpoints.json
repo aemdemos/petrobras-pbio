@@ -1,0 +1,15 @@
+{
+  "$comment": "SINGLE SOURCE OF TRUTH for this project's responsive breakpoints (lift-and-shift: adopted from the source site https://pbio.com.br). See AGENTS.md → The Breakpoint Rule and skills/responsive-breakpoints. Decided ONCE at the start of the migration — do NOT re-litigate per task.",
+  "breakpoints": [576, 768, 992, 1280],
+  "source": "https://pbio.com.br/",
+  "sampledPages": [
+    "https://pbio.com.br/ (theme clay.css + main.css + inline styles)"
+  ],
+  "decidedOn": "2026-08-28",
+  "grid": {
+    "columns": 12,
+    "system": "Bootstrap/Clay 12-column (.col-1 … .col-12 present in clay.css)",
+    "note": "Source is a Liferay site on the Petrobras 'sitesexternos' Clay theme (same theme as the sister petrobras.com.br site). Grid is a standard 12-column Bootstrap/Clay grid. Exact container max-width, side gutter, and column gap per breakpoint could NOT be reliably extracted from the minified theme CSS — MEASURE them from the live rendered DOM (computed styles on the content wrapper at each breakpoint) when building the shared .grid-12/--grid-gap utilities. See skills/grid-system and The Grid Rule."
+  },
+  "notes": "Breakpoints 576/768/992/1280 confirmed by @media min-width frequency in the theme CSS (576×58, 768×44, 992×31, 1280×21). Excluded as noise: 1025 (a one-off), plus small element-level min-widths. Fallback if empty: 600/900/1200."
+}
