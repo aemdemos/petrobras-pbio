@@ -80,3 +80,35 @@ embed, footer, header, hero, hero-banner, table, widget, fragment._
   grid. Logged as an open item; not fixed in the guardrail-install change.
 - Added the Migration-Log Rule + this log (seeded from `MIGRATION.template.md`).
 - **Typography:** pulled in the new Typography guardrail. The prior migration used a `"Trebuchet MS"` system-font fallback instead of the source's real face — replaced it: self-hosted **Petrobras Sans** (300/400/700/800) + **Digital Display** into `fonts/`, wired `styles/fonts.css`, and pointed `--body/--heading-font-family` at `petrobras-sans`. Recorded fonts + source in `tools/quality/typography.json` (per-breakpoint `scale` pending the Playwright `discover:typography` pass). Flagged: proprietary-font licensing + `.ttf`→`.woff2`.
+
+---
+
+## ▶ Typography validation — steps (LLM: run these to close the font-size gap)
+
+Font **files/family** are matched to the source; the per-breakpoint **font sizes** (`h1..h6`/body)
+are **not yet verified**. `tools/quality/typography.json` has `"scale": {}`, so `check:typography`
+currently skips. To validate and enforce parity, run — in order — once the project is loaded:
+
+1. **Install deps + start the dev server** (Playwright + Chromium come via `npm install`):
+   ```bash
+   npm install
+   npx aem up          # serves localhost:3000
+   ```
+2. **Capture the source's real type scale** (Playwright reads computed `h1..h6`/body size,
+   line-height, weight, family at every breakpoint from the live source):
+   ```bash
+   npm run discover:typography -- https://pbio.com.br/ --write
+   ```
+   → fills `tools/quality/typography.json` `scale`. Review the values before relying on them.
+3. **Validate the migrated site against it** (fails on any drift beyond tolerance):
+   ```bash
+   npm run check:typography
+   ```
+   → read the drift list, fix the `:root` size tokens / heading CSS in `styles/styles.css`, and
+   **re-run until green** (the site's grid has 4 breakpoints: 576/768/992/1280 — make sure the scale
+   steps match at each).
+4. Record the final scale + any decisions here, and re-run `npm run lint` + `npm run check:overflow`.
+
+**If `discover:typography` is bot-blocked** (Clay/Liferay sites sit behind bot protection — a headless
+browser may get a 403): add a real browser User-Agent to `tools/quality/typography-discover.mjs`, or
+run it headed, and flag it so the fix lands in the master guardrail. → `typography-system`, `skills/quality-tooling`
