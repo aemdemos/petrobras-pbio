@@ -22,8 +22,8 @@
   --link-hover-color: rgb(0 74 215);
 
   /* fonts */
-  --body-font-family: "Trebuchet MS", "Segoe UI", tahoma, sans-serif;
-  --heading-font-family: "Trebuchet MS", "Segoe UI", tahoma, sans-serif;
+  --body-font-family: petrobras-sans, "Trebuchet MS", "Segoe UI", tahoma, sans-serif;
+  --heading-font-family: petrobras-sans, "Trebuchet MS", "Segoe UI", tahoma, sans-serif;
 
   /* body sizes */
   --body-font-size-m: 18px;

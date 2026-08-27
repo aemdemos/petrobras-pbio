@@ -1,0 +1,15 @@
+{
+  "$comment": "SINGLE SOURCE OF TRUTH for the source site's TYPE SCALE (lift-and-shift from https://pbio.com.br). Fonts + source recorded here; the per-breakpoint SCALE is still to be captured from the live rendered DOM — run `npm run discover:typography -- https://pbio.com.br/ --write` (needs Playwright + npm install) to fill `scale`, then enforce with `npm run check:typography`. See AGENTS.md → The Typography Rule and skills/typography-system. Empty scale = checker skips.",
+  "source": "https://pbio.com.br/",
+  "tolerancePx": 1.5,
+  "toleranceRatio": 0.06,
+  "fonts": [
+    { "family": "Petrobras Sans", "weight": "300", "style": "normal", "file": "fonts/PetrobrasSans-Light.ttf" },
+    { "family": "Petrobras Sans", "weight": "400", "style": "normal", "file": "fonts/PetrobrasSans-Regular.ttf" },
+    { "family": "Petrobras Sans", "weight": "700", "style": "normal", "file": "fonts/PetrobrasSans-Bold.ttf" },
+    { "family": "Petrobras Sans", "weight": "800", "style": "normal", "file": "fonts/PetrobrasSans-XBold.ttf" },
+    { "family": "Digital Display", "weight": "400", "style": "normal", "file": "fonts/DigitalDisplay-tfb.ttf" }
+  ],
+  "fontsNote": "Self-hosted from https://pbio.com.br/o/tema-site-externo-petrobras/fonts/. 'Petrobras Sans' is a PROPRIETARY corporate typeface — confirm the org's license permits self-hosting in this repo before publishing. Italic faces (Italic/LightItalic/BoldItalic/XBoldItalic) are available at the same path if needed. TODO: convert .ttf → .woff2 for performance.",
+  "scale": {}
+}
