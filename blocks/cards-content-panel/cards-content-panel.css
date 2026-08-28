@@ -43,16 +43,18 @@
 
 .cards-content-panel .cards-content-panel-card-body h2 {
   margin: 0 0 8px;
-  font-size: 32px;
+
+  /* size from the global h2 token (source: 24px mobile / 32px desktop) */
+  font-size: var(--heading-font-size-xl);
   font-weight: 700;
-  line-height: 38.4px;
+  line-height: 1.2;
   color: rgb(55 55 55);
 }
 
 .cards-content-panel .cards-content-panel-card-body p {
   margin: 0;
-  font-size: 18px;
-  line-height: 28.8px;
+  font-size: var(--body-font-size-m);
+  line-height: 1.5;
   color: var(--text-color);
 }
 
@@ -63,8 +65,8 @@
 }
 
 .cards-content-panel .cards-content-panel-card-body li {
-  font-size: 18px;
-  line-height: 28.8px;
+  font-size: var(--body-font-size-m);
+  line-height: 1.5;
   color: var(--text-color);
 }
 
@@ -136,7 +138,7 @@
   gap: 32px 16px;
 }
 
-@media (width >= 600px) {
+@media (width >= 576px) {
   .cards-content-panel.plain {
     grid-template-columns: 1fr 1fr;
   }

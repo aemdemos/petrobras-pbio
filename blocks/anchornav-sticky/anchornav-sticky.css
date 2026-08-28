@@ -52,7 +52,11 @@
   height: 48px;
   margin: 0 4px;
   padding: 0 8px;
-  color: rgb(149 149 149);
+
+  /* Source uses rgb(149 149 149) for inactive tabs, but that is only 2.8:1 on
+     the rgb(248) bar — below WCAG AA. Darkened to the closest grey that meets
+     4.5:1 (the accessibility rule is non-negotiable). */
+  color: rgb(114 114 114);
   font-family: var(--body-font-family);
   font-size: 14px;
   font-weight: 700;
@@ -115,7 +119,7 @@
   transform: translate(-70%, -50%) rotate(45deg);
 }
 
-@media (width >= 900px) {
+@media (width >= 992px) {
   .anchornav-sticky {
     padding: 0 32px;
   }

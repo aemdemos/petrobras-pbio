@@ -4,12 +4,139 @@
   "tolerancePx": 1.5,
   "toleranceRatio": 0.06,
   "fonts": [
-    { "family": "Petrobras Sans", "weight": "300", "style": "normal", "file": "fonts/PetrobrasSans-Light.ttf" },
-    { "family": "Petrobras Sans", "weight": "400", "style": "normal", "file": "fonts/PetrobrasSans-Regular.ttf" },
-    { "family": "Petrobras Sans", "weight": "700", "style": "normal", "file": "fonts/PetrobrasSans-Bold.ttf" },
-    { "family": "Petrobras Sans", "weight": "800", "style": "normal", "file": "fonts/PetrobrasSans-XBold.ttf" },
-    { "family": "Digital Display", "weight": "400", "style": "normal", "file": "fonts/DigitalDisplay-tfb.ttf" }
+    {
+      "family": "Petrobras Sans",
+      "weight": "300",
+      "style": "normal",
+      "file": "fonts/PetrobrasSans-Light.ttf"
+    },
+    {
+      "family": "Petrobras Sans",
+      "weight": "400",
+      "style": "normal",
+      "file": "fonts/PetrobrasSans-Regular.ttf"
+    },
+    {
+      "family": "Petrobras Sans",
+      "weight": "700",
+      "style": "normal",
+      "file": "fonts/PetrobrasSans-Bold.ttf"
+    },
+    {
+      "family": "Petrobras Sans",
+      "weight": "800",
+      "style": "normal",
+      "file": "fonts/PetrobrasSans-XBold.ttf"
+    },
+    {
+      "family": "Digital Display",
+      "weight": "400",
+      "style": "normal",
+      "file": "fonts/DigitalDisplay-tfb.ttf"
+    }
   ],
   "fontsNote": "Self-hosted from https://pbio.com.br/o/tema-site-externo-petrobras/fonts/. 'Petrobras Sans' is a PROPRIETARY corporate typeface — confirm the org's license permits self-hosting in this repo before publishing. Italic faces (Italic/LightItalic/BoldItalic/XBoldItalic) are available at the same path if needed. TODO: convert .ttf → .woff2 for performance.",
-  "scale": {}
+  "scaleNote": "Captured from the live rendered DOM of pbio.com.br + /web/pbio/acesso-a-informacao at each breakpoint (npm run discover:typography). The source exposes only h1, h2 and body (p) — h3..h6 don't appear in source content, so they're intentionally not recorded (the checker skips tags absent here). The source's ONLY size step is at 768px (h1 32->38, h2 24->32); 576 matches mobile, 992/1280 match desktop. fontFamily is recorded as the migrated self-hosted primary 'petrobras-sans' (the source declares a 'Trebuchet MS'-led stack, but this lift-and-shift deliberately self-hosts Petrobras Sans as the primary — see MIGRATION.md); size/line-height/weight are the source truth. NOTE: body <p> line-height is left unpinned (null) — the source uses ~1.2 on nav/chrome paragraphs and ~1.5 on article body, so only body font-size (16px), weight and family are enforced; h1/h2 line-heights (1.2) are pinned.",
+  "scale": {
+    "390": {
+      "h1": {
+        "fontSizePx": 32,
+        "lineHeightPx": 38.4,
+        "fontWeight": 700,
+        "fontFamily": "petrobras-sans"
+      },
+      "h2": {
+        "fontSizePx": 24,
+        "lineHeightPx": 28.8,
+        "fontWeight": 700,
+        "fontFamily": "petrobras-sans"
+      },
+      "p": {
+        "fontSizePx": 16,
+        "lineHeightPx": null,
+        "fontWeight": 400,
+        "fontFamily": "petrobras-sans"
+      }
+    },
+    "576": {
+      "h1": {
+        "fontSizePx": 32,
+        "lineHeightPx": 38.4,
+        "fontWeight": 700,
+        "fontFamily": "petrobras-sans"
+      },
+      "h2": {
+        "fontSizePx": 24,
+        "lineHeightPx": 28.8,
+        "fontWeight": 700,
+        "fontFamily": "petrobras-sans"
+      },
+      "p": {
+        "fontSizePx": 16,
+        "lineHeightPx": null,
+        "fontWeight": 400,
+        "fontFamily": "petrobras-sans"
+      }
+    },
+    "768": {
+      "h1": {
+        "fontSizePx": 38,
+        "lineHeightPx": 45.6,
+        "fontWeight": 700,
+        "fontFamily": "petrobras-sans"
+      },
+      "h2": {
+        "fontSizePx": 32,
+        "lineHeightPx": 38.4,
+        "fontWeight": 700,
+        "fontFamily": "petrobras-sans"
+      },
+      "p": {
+        "fontSizePx": 16,
+        "lineHeightPx": null,
+        "fontWeight": 400,
+        "fontFamily": "petrobras-sans"
+      }
+    },
+    "992": {
+      "h1": {
+        "fontSizePx": 38,
+        "lineHeightPx": 45.6,
+        "fontWeight": 700,
+        "fontFamily": "petrobras-sans"
+      },
+      "h2": {
+        "fontSizePx": 32,
+        "lineHeightPx": 38.4,
+        "fontWeight": 700,
+        "fontFamily": "petrobras-sans"
+      },
+      "p": {
+        "fontSizePx": 16,
+        "lineHeightPx": null,
+        "fontWeight": 400,
+        "fontFamily": "petrobras-sans"
+      }
+    },
+    "1280": {
+      "h1": {
+        "fontSizePx": 38,
+        "lineHeightPx": 45.6,
+        "fontWeight": 700,
+        "fontFamily": "petrobras-sans"
+      },
+      "h2": {
+        "fontSizePx": 32,
+        "lineHeightPx": 38.4,
+        "fontWeight": 700,
+        "fontFamily": "petrobras-sans"
+      },
+      "p": {
+        "fontSizePx": 16,
+        "lineHeightPx": null,
+        "fontWeight": 400,
+        "fontFamily": "petrobras-sans"
+      }
+    }
+  }
 }

@@ -72,10 +72,12 @@
   padding: 0;
   color: rgb(255 255 255);
   font-family: var(--heading-font-family);
-  font-size: 28px;
   font-weight: 700;
   line-height: 1.2;
   text-align: left;
+
+  /* size comes from the global heading tokens (source: hero title is an h2 at
+     24px mobile / 32px desktop) — no per-block font-size (The Typography Rule). */
 }
 
 /* breadcrumb: "Root › Current", overlaid on the gradient above the title */
@@ -105,7 +107,7 @@
   align-items: center;
 }
 
-@media (width >= 900px) {
+@media (width >= 992px) {
   .hero-banner.block {
     min-height: 238px;
     padding: 60px 0 0;
@@ -123,11 +125,5 @@
   .hero-banner.block > div:last-child > div {
     width: 50%;
     margin-left: 25%;
-  }
-
-  .hero-banner.block h1,
-  .hero-banner.block h2 {
-    font-size: 38px;
-    line-height: 45.6px;
   }
 }

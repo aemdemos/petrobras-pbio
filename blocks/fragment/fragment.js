@@ -19,8 +19,23 @@ import {
  * @returns {HTMLElement} The root element of the fragment
  */
 export async function loadFragment(path) {
-  if (path && path.startsWith('/') && !path.startsWith('//')) {
-    const resp = await fetch(`${path}.plain.html`);
+  let fragmentPath = path;
+  // Migrated fragments often carry an ABSOLUTE href to the source/POC repo
+  // (e.g. https://main--repo--owner.aem.live/fragments/…). Reduce any absolute
+  // URL to its same-origin path so it loads locally. Also drop a leading
+  // "/content" prefix left over from the authoring path.
+  if (fragmentPath && /^https?:\/\//i.test(fragmentPath)) {
+    try {
+      fragmentPath = new URL(fragmentPath).pathname;
+    } catch {
+      fragmentPath = null;
+    }
+  }
+  if (fragmentPath && fragmentPath.startsWith('/content/')) {
+    fragmentPath = fragmentPath.slice('/content'.length);
+  }
+  if (fragmentPath && fragmentPath.startsWith('/') && !fragmentPath.startsWith('//')) {
+    const resp = await fetch(`${fragmentPath}.plain.html`);
     if (resp.ok) {
       const main = document.createElement('main');
       main.innerHTML = await resp.text();
@@ -28,7 +43,8 @@ export async function loadFragment(path) {
       // reset base path for media to fragment base
       const resetAttributeBase = (tag, attr) => {
         main.querySelectorAll(`${tag}[${attr}^="./media_"]`).forEach((elem) => {
-          elem[attr] = new URL(elem.getAttribute(attr), new URL(path, window.location)).href;
+          const base = new URL(fragmentPath, window.location);
+          elem[attr] = new URL(elem.getAttribute(attr), base).href;
         });
       };
       resetAttributeBase('img', 'src');

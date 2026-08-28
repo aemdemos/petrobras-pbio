@@ -19,21 +19,24 @@ footer .footer-inner a:hover {
   text-decoration: underline;
 }
 
-/* primary section: centered, bounded inner row with three groups */
+/* primary section: centered, bounded inner row with three groups.
+   Mobile-first: sections stack and center vertically; the row becomes a
+   horizontal three-up layout from the desktop breakpoint (see @media >= 992px). */
 footer .footer-primary {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 24px;
+  padding: 40px 24px;
   border-bottom: 1px solid rgb(0 0 0 / 10%);
 }
 
 footer .footer-primary-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: column wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px 32px;
+  text-align: center;
+  gap: 20px;
   width: 100%;
   max-width: 1328px;
   padding: 12px 0;
@@ -47,8 +50,9 @@ footer .footer-you-are {
 
 footer .footer-access-group {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 footer .footer-access-label {
@@ -58,11 +62,12 @@ footer .footer-access-label {
   white-space: nowrap;
 }
 
-/* access links: uppercase bold, laid out in a row */
+/* access links: uppercase bold, laid out in a row (centered on mobile) */
 footer .footer-access-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -76,10 +81,11 @@ footer .footer-access-links a:any-link {
   white-space: nowrap;
 }
 
-/* info-icon + transparency block */
+/* info-icon + transparency block (centered on mobile) */
 footer .footer-info-block {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 32px;
 }
 
@@ -106,19 +112,22 @@ footer .footer-info-block a:any-link {
   line-height: 17.28px;
 }
 
-/* legal section: links left, copyright right */
+/* legal section: mobile-first stacked/centered; links left + copyright right
+   from the desktop breakpoint (see @media >= 992px). */
 footer .footer-legal {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: column wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px 48px;
-  padding: 24px 56px;
+  text-align: center;
+  gap: 20px;
+  padding: 40px 24px;
 }
 
 footer .footer-legal-links {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: column wrap;
+  align-items: center;
   gap: 24px;
   margin: 0;
   padding: 0;
@@ -137,7 +146,7 @@ footer .footer-copyright {
   font-size: 14px;
   font-weight: 400;
   line-height: 20.16px;
-  text-align: right;
+  text-align: center;
 }
 
 /* high-contrast (dark mode) — footer darkens with the rest of the page */
@@ -150,57 +159,37 @@ body.high-contrast-active footer .footer-inner a:any-link {
   color: #fff;
 }
 
-@media (width >= 900px) {
+/* desktop: sections lay out horizontally with left/right alignment */
+@media (width >= 992px) {
   footer .footer-primary {
     padding: 56px;
   }
 
   footer .footer-primary-row {
+    flex-direction: row;
+    text-align: left;
+    gap: 16px 32px;
     padding: 12px 0;
-  }
-}
-
-/* mobile: sections stack and center vertically */
-@media (width < 900px) {
-  footer .footer-primary {
-    padding: 40px 24px;
-  }
-
-  footer .footer-primary-row {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 20px;
   }
 
   footer .footer-access-group {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  footer .footer-access-links {
-    justify-content: center;
-  }
-
-  footer .footer-info-block {
-    justify-content: center;
-  }
-
-  footer .footer-legal {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 20px;
-    padding: 40px 24px;
-  }
-
-  footer .footer-legal-links {
-    flex-direction: column;
-    align-items: center;
+    flex-direction: row;
     gap: 16px;
   }
 
+  footer .footer-legal {
+    flex-direction: row;
+    text-align: left;
+    gap: 16px 48px;
+    padding: 24px 56px;
+  }
+
+  footer .footer-legal-links {
+    flex-direction: row;
+    gap: 24px;
+  }
+
   footer .footer-copyright {
-    text-align: center;
+    text-align: right;
   }
 }

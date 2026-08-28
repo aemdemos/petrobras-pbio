@@ -12,18 +12,32 @@ const normalizeId = (s) => (s || '')
   .normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export default function decorate(block) {
-  const links = [...block.querySelectorAll('a[href^="#"]')];
+  // Every authored link in the ribbon. The links may be in-page fragments
+  // (#estatuto-social) OR — after migration — absolute/relative page URLs whose
+  // LABEL matches an in-page section heading (the source's anchor-nav jumps to
+  // sections on the same page). We resolve by fragment first, then by label.
+  const links = [...block.querySelectorAll('a')];
 
   // Build an accent-normalized lookup of every element that has an id so a nav
   // href like #principais-operacoes resolves to a heading id like
   // "principais-operações" even though the accents differ.
   const byNormId = new Map();
+  // Accent-normalized lookup of headings by their text, so a ribbon label like
+  // "Missão, Visão e Valores" resolves to the matching <h2> even when the
+  // authored href is an absolute URL rather than a #fragment.
+  const byNormText = new Map();
   document.querySelectorAll('main [id]').forEach((el) => {
     const key = normalizeId(el.id);
     if (!byNormId.has(key)) byNormId.set(key, el);
   });
-  const resolveTarget = (rawId) => document.getElementById(rawId)
-    || byNormId.get(normalizeId(rawId)) || null;
+  document.querySelectorAll('main h1, main h2, main h3, main h4, main h5, main h6').forEach((el) => {
+    if (!el.id) return;
+    const key = normalizeId(el.textContent);
+    if (key && !byNormText.has(key)) byNormText.set(key, el);
+  });
+  const resolveTarget = (rawId, label) => document.getElementById(rawId)
+    || byNormId.get(normalizeId(rawId))
+    || byNormText.get(normalizeId(label)) || null;
 
   const nav = document.createElement('nav');
   nav.className = 'anchornav-sticky-menu';
@@ -42,12 +56,20 @@ export default function decorate(block) {
   };
 
   links.forEach((a) => {
-    const rawId = a.getAttribute('href').slice(1);
-    const target = resolveTarget(rawId);
+    const href = a.getAttribute('href') || '';
+    const label = a.textContent.trim();
+    // Only treat the href as an in-page id when it's an actual #fragment;
+    // migrated absolute URLs fall through to label-based resolution.
+    const rawId = href.startsWith('#') ? href.slice(1) : '';
+    const target = resolveTarget(rawId, label);
     const link = document.createElement('a');
-    // point at the real element id so native anchor navigation also works
-    link.href = target ? `#${target.id}` : `#${rawId}`;
-    link.textContent = a.textContent.trim();
+    // point at the real element id so native anchor navigation also works;
+    // keep the original href as a last resort when nothing resolves in-page.
+    let hrefOut = href || '#';
+    if (target) hrefOut = `#${target.id}`;
+    else if (rawId) hrefOut = `#${rawId}`;
+    link.href = hrefOut;
+    link.textContent = label;
     link.className = 'anchornav-sticky-item';
     link.addEventListener('click', (e) => {
       setActive(link);
