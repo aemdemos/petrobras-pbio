@@ -288,3 +288,258 @@ tabs · fragment resolves on `/acesso-a-informacao` · `lint` (JS+CSS) clean · 
 the accordion `<summary>`) + `target-size` — a content/accordion-markup defect, already logged
 2026-08-27. Note the fragment fix *surfaces* the accordion (axe now sees it) but did not create the
 nested-interactive markup; tracked as its own item.
+
+---
+
+## 2026-08-28 — Header a11y widgets + download-icon treatment across buttons
+
+**Header first-row widgets (A+/A- zoom, brightness/contrast toggle).** Verified against the
+source — they render and function: A+ steps body font 14→…→22px, A- down to a 12px floor, and the
+brightness toggle flips `body.high-contrast-active` (dark mode). Added the one missing piece: an
+`.nav-contrast-toggle.active` state that inverts the half-circle brightness icon to **white** so it
+stays visible on the darkened header when contrast mode is on.
+
+**Download icon across buttons (the main item).** The source shows a cyan download glyph before every
+document link, and on hover the whole control animates into a light-blue pill (`padding 5px 20px`,
+`border-radius 500px`, bg `#9eecff`, link text → white). Fixes so this is uniform everywhere:
+- **`cards-content-panel.js`** — the icon was missing on the homepage cards ("Escritura de
+  Constituição", "Link Estatuto Social", etc.). Root cause: detection only matched `\.pdf`/`download=true`,
+  but migrated hrefs are slugified to a trailing **`-pdf`** under `/assets/documents/`. Broadened the
+  test to also match `/documents/` paths and `-pdf|-docx|…` suffixes. All 3 homepage download links now
+  show the icon; hover pill confirmed (`5px 20px` / `500px` / `#9eecff` / white text).
+- **`cards-content-panel.css`** — download link font 18px → `var(--body-font-size-m)` (source `link-md`).
+- **`downloads-link.css`** — gave the item the same source pill-hover (was only a color swap), so the
+  standalone downloads-link block matches the other two treatments.
+- Consistency note: the three download decorators now behave identically — the global
+  `templates/default-template` `institucional-download-link` (standalone doc links in default content),
+  the `cards-content-panel` block, and the `downloads-link` block. The template intentionally skips
+  links inside those blocks so icons are never doubled.
+
+**a11y fix (download-related, was pre-existing):** `downloads-accordion` created a disabled download
+`<a>` with no href carrying `aria-label`/`aria-disabled` → axe `aria-prohibited-attr` (an hrefless
+anchor has no link role). Added `role="link"` while disabled (removed once an href is set). This was
+failing on `/outras-informacoes` on a clean checkout; now passes.
+
+**Verification (dev server up):** widgets function (font zoom + contrast) · all download links show the
+icon + source pill hover · `breakpoint-check` pass · `lint` (JS+CSS) clean · `check:overflow /` pass ·
+`test:a11y` passes on `/` and `/outras-informacoes`.
+
+---
+
+## 2026-08-28 — Header a11y widgets: fix zoom (scale all) + high-contrast (readable, not all-black)
+
+The A+/A- and brightness widgets were present but their *behavior* didn't match the source.
+
+**Zoom (A+/A-) now scales the whole page, not just a few elements.** Old impl set
+`body { font-size }`, which only affected text sized in `em`/inherited — headings, card bodies,
+download links, ribbon, etc. are fixed `px`, so they didn't grow ("worked on only a few"). New
+impl (`blocks/header/header.js`) drives a `--a11y-font-scale` custom property on `<html>` (1.0 →
+1.5, 0.8 floor, 10% steps) and `styles/styles.css` applies it as **`zoom` on `main` + `footer`**,
+so every element scales uniformly (verified: h2 render height 38→46→50px, cards/links/ribbon all
+grow). Matches the source, where A+ enlarged every text element.
+
+**High-contrast no longer goes "completely black" (unreadable).** The source forces white text on a
+dark background across ALL content (`.high-contrast-active div { color:#fff; background:#010101 }`).
+Our old rule only whitened an *enumerated* set of `main` elements, so anything not listed (card
+bodies, download links, ribbon tabs, plain-panel CTAs, `.small` eyebrows, spans) stayed dark →
+black-on-black. Rewrote `body.high-contrast-active` in `styles.css` to broadly set dark bg + white
+text on `main` and its `div/section/article` + all text tags (`p,li,span,strong,em,small,td,th,
+label,h1..h6,a`). Added block-scoped HC overrides where a block's own color rule outranks the global
+one: `cards-content-panel` (download link + plain-variant CTA links + eyebrow) and `anchornav-sticky`
+(ribbon tabs). Verified in HC: ribbon tabs, download links, card bodies, headings, paragraphs, and
+hub-page CTAs all render white/legible on the dark background.
+
+**Verification (dev server up):** zoom scales main+footer (rect grows, clamps 0.8–1.5) · HC text all
+white/legible on `/` and `/acesso-a-informacao` · `lint` (JS+CSS) clean · `breakpoint-check` pass ·
+`check:overflow /` pass · `test:a11y /` pass. (`/acesso-a-informacao` still reports the pre-existing
+accordion `nested-interactive`/`target-size` from 2026-08-27 — unrelated to this change.)
+
+---
+
+## 2026-08-28 — Anchor-nav ribbon now sticks below the fixed header
+
+The ribbon was `position: sticky; top: 0`, but the header is `position: fixed; top: 0; height: 76px`,
+so on scroll the ribbon pinned to the viewport top and slid **behind** the header (invisible).
+Fixed in `blocks/anchornav-sticky/anchornav-sticky.css`: `top: 76px` (header row height) and
+`z-index: 90` (below the header's 100 so it tucks under the header edge).
+
+**Verification (dev server up):** scrolled to y=600 — header occupies 0–76px, ribbon pins at 76–124px,
+no overlap. Also holds when zoomed (A+ ×2 → scale 1.2): ribbon pins at ~91px, still below the header,
+not hidden. `lint` (CSS) clean · `breakpoint-check` pass · `check:overflow /` pass · `test:a11y /` pass.
+
+---
+
+## 2026-08-28 — Site documents downloaded, normalized & links rewritten (assets/docs/)
+
+Downloaded every document (PDF/DOCX) linked from the **non-draft** content pages into a new
+**`assets/docs/<page-path>/`** tree, with EDS-normalized filenames, and rewrote each page's
+`<a href>` to the local path. Drafts pages were intentionally skipped (per request).
+
+**Tooling:** `tools/assets/fetch-docs.mjs` (idempotent). Because the migrated `.plain.html` hrefs are
+slugified (`…/assets/documents/{a}/{b}/nome-do-doc-pdf`) and the POC repo 404s for them, the real
+files come from the **live source** `https://pbio.com.br`. The script fetches each live page, extracts
+the real download URLs (numeric-folder form `…/documents/{a}/{b}/Real Name.pdf/{uuid}` **and** the
+`/documents/d/pbio/{slug}` alias form, incl. relative hrefs), and matches a migrated href to a live
+URL by `{a}/{b}/slug(filename)` with a fuzzy Levenshtein fallback (≥0.85) that absorbs the
+slugifier's accent-drop (e.g. `exerc-cio` ↔ `Exercício`) and double extensions (`…-docx-pdf` ↔
+`….docx.pdf`). Records → `tools/assets/docs-manifest.json`.
+
+**Naming convention (EDS-friendly):** lowercase ASCII, hyphen-separated, accents stripped, no spaces
+or special characters, real served extension (`.pdf`/`.docx`). Segregated by the owning page's URL
+path, e.g. a doc under `institucional/auditoria` → `assets/docs/institucional/auditoria/<name>.pdf`.
+
+**Result:** **366 documents (~1.1 GB)** downloaded and **366 links rewritten** across 12 page folders:
+
+| # | folder |
+|---|--------|
+| 185 | assets/docs/institucional/orgaos-estatutarios/ |
+| 83 | assets/docs/outras-informacoes/ |
+| 52 | assets/docs/institucional/relatorios-anuais-e-informacoes-financeiras/ |
+| 14 | assets/docs/cartas-de-governanca-e-politicas-publicas/ |
+| 12 | assets/docs/institucional/auditoria/ |
+| 6 | assets/docs/demonstrativos-de-quadro-de-pessoal-e-acordos-coletivos/ |
+| 3 | assets/docs/institucional/ · assets/docs/index/ · assets/docs/acesso-a-informacao/institucional/ · assets/docs/acesso-a-informacao/empregados-publicos/ (3 each) |
+| 1 | assets/docs/institucional/licitacoes-contratos-e-aquisicao-de-bens/ · assets/docs/acesso-a-informacao/institucional/sobre/ |
+
+**Full per-document record:** `docs/downloaded-documents.md` (name ← original source name) and
+`tools/assets/docs-manifest.json` (adds originalHref, sourceUrl, bytes per record).
+
+**14 links NOT downloaded (non-draft) — genuinely unavailable on the public live source:**
+- **7** `outras-informacoes` *Tabela Salarial 2024* PDFs — the live site replaced them with
+  differently-named **2025** versions; the 2024 originals no longer exist.
+- **2** external `transparencia.petrobras.com.br` links (empresas-impedidas, IN-84-2020) — genuinely
+  third-party; correctly left as external links.
+- **2** `formularios_de_solicitacao_de_informacao.zip` (SIC pages) — hosted on transparencia, folder
+  not present on the live SIC pages.
+- **2** `demonstrativos` links pointing at the internal `webserver-…lfr.cloud` staging host (not public).
+- **1** `institucional/auditoria` *RAI v.2023* — removed from the live page.
+- **1** `empregados-publicos` remuneração `…-1` variant — differently named on live.
+These 14 were left as their original hrefs (not rewritten). Drafts pages were skipped by request.
+
+**Note:** `assets/` is **not** git-excluded (unlike `content/`), so the 1.1 GB of docs are currently
+tracked in the working tree — decide before committing whether to commit them, add to `.gitignore`,
+or upload to DA separately. Git left untouched, per standing instruction.
+
+---
+
+## 2026-08-28 — Moved documents under content/ (not part of code)
+
+Relocated the downloaded documents from a repo-root `assets/` folder to
+**`content/assets/docs/`** — alongside `index`, `drafts/`, `media-da/`, etc. Documents are content,
+not code, and `content/` is the local-only staging folder served at the site root, so the
+`/assets/docs/…` link paths still resolve in preview (same model as `content/media-da/`). No links
+needed rewriting (paths are already root-relative `/assets/docs/…`). `tools/assets/fetch-docs.mjs`
+updated to write under `content/assets/docs/` (and to skip that folder when scanning). Verified:
+366 files present, 0 missing vs the rewritten links, dev server serves them (200 application/pdf),
+re-run is a clean no-op. Since it now lives under the git-excluded `content/`, the 1.1 GB is no longer
+tracked in the code tree.
+
+---
+
+## 2026-08-28 — Grid/CSS parity audit vs source (coverage + measured geometry)
+
+**Page coverage:** of the 61 URLs in the parity request, **45 are migrated, 15 were never migrated.**
+Missing (all under acesso-a-informacao):
+`participacao-social` (+ audiencias-publicas, editais-de-chamamento-publico, outras-acoes, ouvidoria),
+`perguntas-frequentes`, `servico-de-informacao-ao-cidadao-sic/estatisticas-do-sic`, and 7 under
+`receitas-e-despesas` (alienacao-de-bens-imoveis, aquisicao-de-bens, diarias-e-passagens,
+orcamento-de-investimento, politica-de-dividendos, politica-de-transacoes-com-partes-relacionadas,
+publicidade, receitas). All 45 migrated pages render locally (200).
+
+**Templates:** 9 distinct block signatures; dominant is `fragment + hero-banner` (26 pages — the
+"Acesso à Informação" content pages), then hero-banner+anchornav/downloads variants, cards, embed.
+
+**Measured source grid** (live DOM, `tools/quality/grid-parity.mjs`, at 390/768/992/1280). Two
+distinct content layouts:
+- **Centered-content pages** (index, institucional, cartas, hero+body): content column centers with a
+  growing side gutter — e.g. source content L/R ≈ 240/779 @992, 423/884 @1280 (≈460–540px column).
+  Our local pages are **close** here (Δleft within ~20–60px at 992/1280; wider at 768 where our body
+  fills more of the row). Fixable by adopting the source container width + gutters per breakpoint.
+- **⚠ Fragment (side-nav) pages — STRUCTURAL GAP (26 pages).** On the source these use a **256px
+  LEFT SIDEBAR** ("Páginas do site" menu) with the breadcrumb + body content in a right column
+  (source content starts L≈333 @768, L≈428 @992, L≈692 @1280). **Our migration stacks that nav
+  fragment ABOVE the content** (full-width), so content starts at the far left (L≈16–452) and the
+  whole page geometry differs from the source by hundreds of px at every desktop breakpoint. This is
+  a layout-MODEL difference, not a grid-unit tweak — the fragment/section needs a 2-column
+  (sidebar + content) desktop layout to match.
+
+**Tooling added:** `tools/quality/grid-parity.mjs` — measures source-vs-local content-box geometry
+per breakpoint for representative pages (measurement report, not a pass/fail gate).
+
+**Status / next:** grid geometry is now measured. Building the shared `.grid-12`/`--grid-gap`
+utilities + the fragment-page 2-column sidebar layout is the substantive fix and is pending a
+go-ahead on the sidebar-layout change (it restructures 26 pages). The centered-content pages are a
+smaller container/gutter alignment.
+
+---
+
+## 2026-08-28 — Sidebar-template parity prototype (acesso-informacao-hub)
+
+**Correction:** the left-sidebar layout was NOT missing — `templates/acesso-informacao-hub/`
+(JS + CSS) already existed and is wired to 13 pages via `template: acesso-informacao-hub` metadata.
+The JS wraps sections into `.aih-layout` grid (`.aih-sidebar` + `.aih-content`); functionality
+(fragment accordion nav, links, mobile stacking) is unchanged. This was a **CSS-only geometry tune**.
+
+**Measured source grid (sidebar pages)** — full-bleed row, sidebar flush-left:
+- Sidebar appears at **≥1024px** on the source (absent 992/1000/1008, present 1024/1280).
+- @1280: sidebar `0–256` (20%), content `461–1208` (right gutter ~72px). @1024: sidebar `0–205`,
+  content starts ~376. So sidebar ≈ **20% flush-left**, content starts ≈ **36%**.
+
+**Prototype (acoes-e-programas):** retuned the desktop grid from a centered `300px 1fr`+120px-gap
+track to a **full-bleed `20% / 16% gap / 1fr / 5.6% gutter`** grid. Result @1280 near pixel-parity:
+sidebar src 0/w256 vs loc 16/w250; content src 461–1208 vs loc 465–1194 (Δ ≤ ~14px). CSS lints clean.
+
+**Breakpoint decision:** source switches the sidebar at 1024, which is off our sanctioned grid
+(576/768/992/1280). Per The Breakpoint Rule we gate the sidebar at **992** (closest sanctioned value)
+— matches source everywhere except the narrow 992–1024 band (sidebar shows ~32px early there).
+Documented deviation; keeps the grid rule intact.
+
+**Rollout pending:** apply/verify the tuned template across all 13 (→ up to 26 once missing pages are
+migrated) acesso-informacao-hub pages at 390/768/992/1280, plus the shared `.grid-12` utilities for
+the centered-content templates. Tooling: `tools/quality/grid-parity.mjs`.
+
+---
+
+## 2026-08-28 — Hero grid-alignment, sidebar rollout, + 15 missing pages imported
+
+**Hero text aligned to the content grid (acesso-informacao-hub).** On the source the hero
+breadcrumb+title share the SAME left grid line as the body content column (e.g. @1728 both start at
+635px), not the generic centered-hero offset. Added a template-scoped override so the hero inner
+uses the identical 2-col grid as `.aih-layout` (24% / 9% gap / content), placing the hero text in
+col 2. Verified: hero↔content Δ=0 @1280, ~2px @1440 (residual ≤25px only above 1440, beyond our
+1280 max breakpoint). Generic hero-banner (other templates) untouched.
+
+**Sidebar centered-track fix.** Earlier the sidebar layout had been made full-bleed (I'd measured
+only @1280 where the track fills). Corrected to a CENTERED max-width track (~1428px, 72px side
+padding) so at wide viewports the sidebar sits with proper gutters, not jammed to the edge. Verified
+@1728: sidebar l:150 (src 156), content 621–1578 (src 635–1584) — Δ≤14px. The layout template
+(`templates/acesso-informacao-hub/`) already existed and drives all hub pages; this was CSS-only,
+no functional/content change.
+
+**Imported the 15 missing pages.** Reused `import-acesso-informacao-hub.bundle.js` via the
+excat-content-import `run-bulk-import.js` runner (had to install the marketplace playwright's browser
+build 1208 first). Imported: participacao-social (+ audiencias-publicas, editais-de-chamamento-publico,
+outras-acoes, ouvidoria), perguntas-frequentes, estatisticas-do-sic, and 8 receitas-e-despesas
+children (alienacao-de-bens-imoveis, aquisicao-de-bens, diarias-e-passagens, orcamento-de-investimento,
+politica-de-dividendos, politica-de-transacoes-com-partes-relacionadas, publicidade, receitas). All
+15/15 saved, 0 failures. **Coverage now 60/60** of the requested list (was 45/60).
+- The importer's "content completeness <90%" warnings are a FALSE ALARM here: the metric counts the
+  source's cookie banner + sidebar menu + footer (which we intentionally omit) as missing; the actual
+  page bodies were captured fully (verified vs source).
+- **Assets localized:** `tools/assets/fetch-livemedia.mjs` (new) localized 18 image refs (hero PNG +
+  participacao-social card SVGs) from live `pbio.com.br/documents/…` URLs into `content/media-da/…`;
+  `fetch-docs.mjs` localized the 1 document link (lista-leiloes). 0 leftover hotlinks, 0 missing on disk.
+
+**Visual verification (the requested check).** Captured 1280px screenshots of all 15 local pages vs
+their live source. Confirmed real imports — e.g. `participacao-social` (intro + Ouvidoria/Audiências/
+Outras Ações icon subsections) and `orcamento-de-investimento` (intro + the full investment tables,
+Programa temático 0035, Ação/Descrição/Aprovado/Realização rows with matching data) render
+near-identically to the source. Not empty shells.
+
+**Local-render gotcha:** the dev server (`aem up --html-folder content --prefer-plain-html`) serves
+brand-new local pages under the **`/content/…` path** (clean paths are proxied from DA and 404 until
+synced). So verify new pages at `http://localhost:3000/content/<path>` until DA sync. Restarted the
+dev server so it indexed the new files.
+
+**Verification:** lint (JS+CSS) clean · breakpoint-check pass · check:overflow pass at
+360/576/768/992/1280/1920 on prototype + new pages. Git left untouched (commit/push is yours).

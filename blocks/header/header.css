@@ -392,6 +392,12 @@ header nav .nav-contrast-toggle {
   background-size: 24px 24px;
 }
 
+/* when high-contrast (dark mode) is active, invert the brightness icon to
+   white so it stays visible on the darkened header */
+header nav .nav-contrast-toggle.active {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="%23ffffff" stroke-width="2"/><path d="M12 2 A10 10 0 0 1 12 22 Z" fill="%23ffffff"/></svg>');
+}
+
 /* search */
 header nav .nav-search {
   display: flex;

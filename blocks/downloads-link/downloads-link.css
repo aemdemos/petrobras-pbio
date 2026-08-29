@@ -4,9 +4,19 @@
 
 .downloads-link .downloads-link-item {
   display: flex;
+  width: fit-content;
   align-items: center;
-  gap: 16px;
-  padding: 8px 0;
+  gap: 12px;
+  padding: 5px 4px;
+  border-radius: var(--border-radius-sm, 4px);
+  transition: padding 0.4s ease, border-radius 0.4s ease, background-color 0.4s ease;
+}
+
+/* Source (.floated) hover: the whole item animates into a light-blue pill. */
+.downloads-link .downloads-link-item:hover {
+  padding: 5px 20px;
+  border-radius: 500px;
+  background-color: #9eecff;
 }
 
 .downloads-link .icon-download {
@@ -32,7 +42,8 @@
   text-underline-offset: 3px;
 }
 
-.downloads-link .downloads-link-item a:hover {
-  color: var(--link-color);
-  text-decoration-color: var(--link-color);
+/* On hover the link text turns white against the light-blue pill (source). */
+.downloads-link .downloads-link-item:hover a {
+  color: #fff;
+  text-decoration-color: #fff;
 }

@@ -10,12 +10,10 @@
  * expanding a nav accordion pushes the page height down (source behavior).
  */
 
-/* Wrapper matches source: 1296px content track centered with ~72px side
- * margins at 1440 viewport. Below the desktop breakpoint it is a single column. */
+/* Below the desktop breakpoint the layout is a single stacked column (nav above
+ * content), matching the source, which only shows the left sidebar at >= 992px. */
 .acesso-informacao-hub main .aih-layout {
   display: block;
-  max-width: 1296px;
-  margin: 0 auto;
   padding: 0 16px;
 }
 
@@ -52,23 +50,60 @@
   border-bottom: 1px solid #ddd;
 }
 
-@media (width >= 900px) {
-  /* Source 12-col grid: nav spans cols 1-4 (~411px), content spans cols 5-12
-   * (~853px), with a 32px gap. Reproduce as a 2-track grid in those ratios. */
+/* Desktop (>= 992px, the source's Clay breakpoint where the sidebar appears):
+ * a CENTERED, max-width track (NOT full-bleed) holding a 2-column grid. The
+ * source uses a ~1428px content track centered with ~72px side padding: at
+ * 1440 the track nearly fills (sidebar l:0, content 515–1368, right gutter 72);
+ * at 1728 it centers with ~150px side gutters (sidebar l:156, content 635–1584).
+ * Within the track: sidebar ≈ 24%, a ~9% gap, content ≈ 67%. */
+@media (width >= 992px) {
   .acesso-informacao-hub main .aih-layout {
     display: grid;
-    grid-template-columns: 300px 1fr;
-    column-gap: 120px;
+    grid-template-columns: 24% 1fr;
+    column-gap: 9%;
     align-items: start;
-    padding: 0 32px;
+    max-width: 1428px;
+    margin: 0 auto;
+    padding: 0 72px;
   }
 
   .acesso-informacao-hub main .aih-sidebar {
+    grid-column: 1;
     padding-top: 40px;
+    padding-left: 0;
   }
 
   .acesso-informacao-hub main .aih-content {
+    grid-column: 2;
     min-width: 0;
     padding-top: 40px;
+  }
+
+  /* Hero-text alignment: on the source the hero breadcrumb + title sit on the
+     SAME left grid line as the body content column (source @1728: hero title
+     and content both start at 635px), not on the generic centered hero offset.
+     Reproduce that here — put the hero's inner block on the same centered track
+     as .aih-layout and start its text at the content column (~33% of the inner
+     track: 24% sidebar + 9% gap). Overrides the generic hero-banner desktop rule
+     for this template only. */
+  .acesso-informacao-hub .hero-banner.block > div:last-child {
+    display: grid;
+
+    /* identical track + columns to .aih-layout so the hero text lands on the
+       exact same left grid line as the body content column. Use the SAME sizing
+       as .aih-layout (which resolves inside main's own centered content box) so
+       both share one left edge across widths. */
+    grid-template-columns: 24% 1fr;
+    column-gap: 9%;
+    max-width: 1428px;
+    margin: 0 auto;
+    padding: 0 72px;
+    box-sizing: border-box;
+  }
+
+  .acesso-informacao-hub .hero-banner.block > div:last-child > div {
+    grid-column: 2;
+    width: auto;
+    margin-left: 0;
   }
 }

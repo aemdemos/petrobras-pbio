@@ -42,6 +42,10 @@
 
   /* nav height */
   --nav-height: 64px;
+
+  /* accessibility font zoom factor (A+/A- in the header); applied as `zoom`
+     to main + footer further down so the whole page scales together */
+  --a11y-font-scale: 1;
 }
 
 /* The source's ONLY type-scale step is at 768px (h1 32->38, h2 24->32). */
@@ -330,16 +334,33 @@ main .section.highlight {
   padding: 40px 0;
 }
 
+/* Accessibility font zoom (A+/A- in the header): --a11y-font-scale is set on
+   <html> by the header JS (1 = 100%, up to 1.5) — declared in :root above.
+   Applying it as `zoom` scales the ENTIRE content area — headings, body, cards,
+   links, download buttons — uniformly, not just text sized in em. Header stays
+   put so the controls remain reachable; main + footer scale together (matches
+   the source). */
+main,
+footer {
+  zoom: var(--a11y-font-scale, 1);
+}
+
 /* High-contrast (dark mode) — toggled by the header accessibility control.
-   Matches the source: near-white text on near-black background site-wide. */
+   Mirrors the source, which forces near-white text on a near-black background
+   across ALL content (its rule: .high-contrast-active div { color:#fff;
+   background:#010101 }). We do the same broadly so nothing is left as
+   dark-on-dark (which read as "completely black"). Header/footer keep their own
+   high-contrast rules. */
 body.high-contrast-active {
   background-color: #010101;
+  color: #fff;
 }
 
 body.high-contrast-active main,
-body.high-contrast-active main .section,
-body.high-contrast-active main .section.light,
-body.high-contrast-active main .section.highlight {
+body.high-contrast-active main div,
+body.high-contrast-active main section,
+body.high-contrast-active main article,
+body.high-contrast-active main aside {
   background-color: #010101;
   color: #fff;
 }
@@ -353,7 +374,12 @@ body.high-contrast-active main h5,
 body.high-contrast-active main h6,
 body.high-contrast-active main p,
 body.high-contrast-active main li,
+body.high-contrast-active main span,
 body.high-contrast-active main strong,
-body.high-contrast-active main em {
+body.high-contrast-active main em,
+body.high-contrast-active main small,
+body.high-contrast-active main td,
+body.high-contrast-active main th,
+body.high-contrast-active main label {
   color: #fff;
 }

@@ -16,8 +16,12 @@
 
 .anchornav-sticky {
   position: sticky;
-  top: 0;
-  z-index: 10;
+
+  /* stick just below the fixed 76px header row (not at the viewport top, or it
+     would slide behind the header). z-index below the header's 100 so it tucks
+     under the header edge. */
+  top: 76px;
+  z-index: 90;
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -127,4 +131,12 @@
   .anchornav-sticky .anchornav-sticky-scroll {
     display: none;
   }
+}
+
+/* High-contrast (dark mode): the global rule darkens the bar to near-black, so
+   lift the tab labels to white (they default to near-black/grey). The active
+   tab keeps its cyan underline + tint. */
+body.high-contrast-active .anchornav-sticky .anchornav-sticky-item,
+body.high-contrast-active .anchornav-sticky .anchornav-sticky-item.active {
+  color: #fff;
 }

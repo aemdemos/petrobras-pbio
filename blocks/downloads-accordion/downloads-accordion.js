@@ -52,9 +52,13 @@ export default function decorate(block) {
   const panel = document.createElement('div');
   panel.className = 'downloads-accordion-list';
 
-  // The download button: disabled until a document is chosen.
+  // The download button: disabled until a document is chosen. Without an href an
+  // <a> has no implicit "link" role, which makes aria-label/aria-disabled invalid
+  // (axe: aria-prohibited-attr). Give it an explicit role="link" while disabled;
+  // once an href is set the native link role takes over.
   const downloadBtn = document.createElement('a');
   downloadBtn.className = 'downloads-accordion-download';
+  downloadBtn.setAttribute('role', 'link');
   downloadBtn.setAttribute('aria-label', 'Baixar documento selecionado');
   downloadBtn.setAttribute('aria-disabled', 'true');
   downloadBtn.append(makeIcon());
@@ -75,6 +79,8 @@ export default function decorate(block) {
       downloadBtn.href = link.getAttribute('href');
       downloadBtn.setAttribute('download', '');
       downloadBtn.removeAttribute('aria-disabled');
+      // now a real link — drop the explicit role so the native one applies
+      downloadBtn.removeAttribute('role');
       downloadBtn.classList.add('is-active');
       details.open = false;
     });

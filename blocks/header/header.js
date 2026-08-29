@@ -41,13 +41,18 @@ function buildAccessibilityTools() {
   const wrapper = document.createElement('div');
   wrapper.className = 'nav-accessibility';
 
-  // Font resize: steps the whole-page font-size in 2px increments,
-  // 12px floor → 22px max (default 14px). Applied to <body> so it scales the
-  // header, main content, and footer together — matching the source behavior.
-  const MIN_FONT = 12;
-  const MAX_FONT = 22;
-  const DEFAULT_FONT = 14;
-  let fontSize = DEFAULT_FONT;
+  // Font resize (A+/A-): steps a page ZOOM factor in 10% increments, 100%→150%
+  // max / 80% min. The whole content area scales — headings, body, cards, links,
+  // download buttons — not just the few elements sized in em (the old body
+  // font-size approach only scaled inherited text). The factor is exposed as the
+  // --a11y-font-scale custom property on <html>; styles.css applies it as
+  // `zoom` to main + footer so everything grows together (matches the source,
+  // where A+ scaled every text element, not just the root).
+  const MIN_SCALE = 0.8;
+  const MAX_SCALE = 1.5;
+  const STEP = 0.1;
+  const DEFAULT_SCALE = 1;
+  let scale = DEFAULT_SCALE;
 
   // A+/A- form a single joined pill (like the source): the button matching the
   // current zoom direction gets the filled/active state.
@@ -67,17 +72,19 @@ function buildAccessibilityTools() {
   decBtn.setAttribute('aria-label', 'Diminuir fonte');
 
   const applyFont = () => {
-    document.body.style.fontSize = `${fontSize}px`;
-    incBtn.classList.toggle('active', fontSize > DEFAULT_FONT);
-    decBtn.classList.toggle('active', fontSize < DEFAULT_FONT);
+    // round to avoid float drift (e.g. 1.0000000002)
+    const rounded = Math.round(scale * 100) / 100;
+    document.documentElement.style.setProperty('--a11y-font-scale', rounded);
+    incBtn.classList.toggle('active', rounded > DEFAULT_SCALE);
+    decBtn.classList.toggle('active', rounded < DEFAULT_SCALE);
   };
 
   incBtn.addEventListener('click', () => {
-    fontSize = Math.min(fontSize + 2, MAX_FONT);
+    scale = Math.min(scale + STEP, MAX_SCALE);
     applyFont();
   });
   decBtn.addEventListener('click', () => {
-    fontSize = Math.max(fontSize - 2, MIN_FONT);
+    scale = Math.max(scale - STEP, MIN_SCALE);
     applyFont();
   });
 

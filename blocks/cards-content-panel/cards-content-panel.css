@@ -109,7 +109,7 @@
 
 .cards-content-panel .cards-content-panel-download a:any-link {
   color: rgb(1 1 1);
-  font-size: 18px;
+  font-size: var(--body-font-size-m);
   font-weight: 700;
   text-decoration: underline;
   text-decoration-color: rgb(1 1 1);
@@ -203,3 +203,16 @@
   text-decoration-color: #fff;
 }
 
+/* High-contrast (dark mode): the download link + plain-variant CTA links and
+   eyebrow have their own color rules that outrank the global main-text override,
+   so restate white here (near-black would be invisible on the dark background). */
+/* stylelint-disable-next-line no-descending-specificity */
+body.high-contrast-active .cards-content-panel .cards-content-panel-download a:any-link,
+body.high-contrast-active .cards-content-panel.plain .cards-content-panel-card-body a:any-link {
+  color: #fff;
+  text-decoration-color: #fff;
+}
+
+body.high-contrast-active .cards-content-panel.plain .cards-content-panel-card-body .small {
+  color: #fff;
+}

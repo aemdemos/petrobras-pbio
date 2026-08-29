@@ -64,7 +64,13 @@ export default function decorate(block) {
       // Add a leading download-arrow icon to any PDF download link.
       bodyCell.querySelectorAll('a[href]').forEach((a) => {
         const href = a.getAttribute('href') || '';
-        const isDownload = /\.pdf/i.test(href) || /download=true/i.test(href);
+        // A download link points at a document. Match the usual signals AND the
+        // migrated path shape, where the source's ".pdf" was slugified to a
+        // trailing "-pdf" and files live under /documents/ or /assets/documents/.
+        const isDownload = /\.(pdf|docx?|xlsx?|pptx?|zip)(\?|$)/i.test(href)
+          || /download=true/i.test(href)
+          || /\/(assets\/)?documents\//i.test(href)
+          || /-(pdf|docx?|xlsx?|pptx?|zip)(\?|$)/i.test(href);
         if (isDownload && !a.previousElementSibling?.classList?.contains('cards-content-panel-download-icon')) {
           const p = a.closest('p') || a.parentElement;
           p.classList.add('cards-content-panel-download');
