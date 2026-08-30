@@ -344,11 +344,13 @@ header nav .nav-accessibility-item[aria-expanded='true'] .nav-accessibility-pane
   display: block;
 }
 
-/* A+/A- joined pill — transparent, 1px grey border, fully rounded (source) */
+/* A+/A- joined pill — transparent, 1px grey border, fully rounded (source).
+   Source @1720: pill 121×24 (border-box), each button 59px, 16px/600 label. */
 header nav .nav-font-pill {
   display: flex;
   align-items: stretch;
-  height: 32px;
+  box-sizing: border-box;
+  height: 24px;
   border: 1px solid rgb(215 215 215);
   border-radius: 500px;
   overflow: hidden;
@@ -356,17 +358,33 @@ header nav .nav-font-pill {
 }
 
 header nav .nav-font-btn {
-  min-width: 36px;
+  position: relative;
+  min-width: 58px;
   margin: 0;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 0;
   background: transparent;
-  color: rgb(1 1 1);
+
+  /* source A+/A- label is grey #373737, weight 600 */
+  color: rgb(55 55 55);
   font-family: var(--body-font-family);
-  font-size: 14px;
-  font-weight: 400;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
+}
+
+/* thin vertical divider between A+ and A- (source: a 2px × 16px grey line,
+   centered — sits on the A- button's left edge) */
+header nav .nav-font-decrease::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 2px;
+  height: 16px;
+  background: rgb(215 215 215);
+  transform: translateY(-50%);
 }
 
 /* the button matching the active zoom direction fills grey (source rgb(149,149,149)) */
@@ -375,27 +393,48 @@ header nav .nav-font-btn.active {
   color: rgb(255 255 255);
 }
 
-/* contrast toggle — 24x24 half-filled circle icon (source size) */
+/* contrast toggle — matches the source's TWO-circle brightness glyph, drawn with
+   REAL CSS (not a scaled SVG stroke, which washed out at 16px). The BUTTON is the
+   outer 24px ring (1px grey border); a ::before pseudo is the 16px inner circle —
+   a COMPLETE dark #373737 border ring with its LEFT half filled solid via a
+   hard-edged linear-gradient. This renders a crisp full ring at real size. */
 header nav .nav-contrast-toggle {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 24px;
   height: 24px;
   min-width: 24px;
   margin: 0;
   padding: 0;
-  border: 0;
-  border-radius: 0;
+  border: 1px solid rgb(117 117 117);
+  border-radius: 50%;
   background: transparent;
   cursor: pointer;
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="%23272833" stroke-width="2"/><path d="M12 2 A10 10 0 0 1 12 22 Z" fill="%23272833"/></svg>');
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 24px 24px;
+}
+
+header nav .nav-contrast-toggle::before {
+  content: '';
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgb(55 55 55);
+  border-radius: 50%;
+
+  /* left half filled #373737, right half transparent — a hard edge at 50% */
+  background: linear-gradient(to right, rgb(55 55 55) 0 50%, transparent 50% 100%);
 }
 
 /* when high-contrast (dark mode) is active, invert the brightness icon to
-   white so it stays visible on the darkened header */
+   white so it stays visible on the darkened header (same two-circle glyph) */
 header nav .nav-contrast-toggle.active {
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="%23ffffff" stroke-width="2"/><path d="M12 2 A10 10 0 0 1 12 22 Z" fill="%23ffffff"/></svg>');
+  border-color: rgb(255 255 255);
+}
+
+header nav .nav-contrast-toggle.active::before {
+  border-color: rgb(255 255 255);
+  background: linear-gradient(to right, rgb(255 255 255) 0 50%, transparent 50% 100%);
 }
 
 /* search */
@@ -403,6 +442,7 @@ header nav .nav-search {
   display: flex;
   align-items: center;
   position: relative;
+  box-sizing: border-box;
   margin: 0;
   border: 1px solid rgb(220 220 220);
   border-radius: 20px;
@@ -420,8 +460,15 @@ header nav .nav-search input {
   outline: none;
   background: transparent;
   font-family: var(--body-font-family);
-  font-size: 14px;
+
+  /* source search text/placeholder is a large 18px, grey #373737 */
+  font-size: 18px;
   color: rgb(55 55 55);
+}
+
+header nav .nav-search input::placeholder {
+  color: rgb(117 117 117);
+  opacity: 1;
 }
 
 header nav .nav-search-submit {
@@ -434,9 +481,12 @@ header nav .nav-search-submit {
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23373737" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>');
+
+  /* source magnifier is a Clay 'search' glyph coloured #6B6C7E (blue-grey) */
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%236B6C7E" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>');
   background-repeat: no-repeat;
   background-position: center;
+  background-size: 22px 22px;
 }
 
 /* ===== Desktop bar + megamenu (Bootstrap/Clay 'lg' breakpoint) ===== */
@@ -450,10 +500,18 @@ header nav .nav-search-submit {
   header nav {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0 32px;
-    max-width: 1296px;
-    padding: 0 24px;
+
+    /* Match the SOURCE header layout: a full-width flexbox (pbio's
+       .navigation-items is display:flex; justify-content:flex-end; width:100%),
+       NOT a centered 1296px track. The brand is pinned to the 72px left gutter
+       via its own margin-right:auto; the menu + tools are grouped on the right.
+       gap:0 — inter-group spacing is handled by the auto-margin (brand→menu) and
+       an explicit margin (menu→tools). */
+    gap: 0;
+    max-width: none;
+
+    /* source gutter is asymmetric: 72px left (brand), ~93px right (search) */
+    padding: 0 93px 0 72px;
   }
 
   header nav[aria-expanded='true'] {
@@ -482,22 +540,28 @@ header nav .nav-search-submit {
     white-space: nowrap;
   }
 
-  /* tools become an inline, always-visible cluster on the right */
+  /* tools become an inline, always-visible cluster on the right. The brand's
+     margin-right:auto already pushes the menu+tools group to the right edge, so
+     the tools sit just after the menu (source has a small menu→pill gap). */
   header nav .nav-tools {
-    margin-left: auto;
-    flex: 0 0 auto;
+    margin-left: 32px;
+    flex: 0 1 auto;
+    min-width: 0;
     flex-direction: row;
     align-items: center;
-    gap: 16px;
+    gap: 24px;
     padding: 0;
     max-height: none;
     overflow: visible;
   }
 
-  /* search returns to its fixed-width pill */
+  /* search returns to its fixed-width pill — source is 373px @wide desktop and
+     FLUID (it shrinks on narrower desktops rather than overflowing). */
   header nav .nav-search {
-    width: 220px;
-    max-width: 220px;
+    flex: 0 1 373px;
+    width: 373px;
+    max-width: 373px;
+    min-width: 0;
   }
 
   /* The centered in-page links stay hidden through mid-desktop (not enough room

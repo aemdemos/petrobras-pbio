@@ -543,3 +543,281 @@ dev server so it indexed the new files.
 
 **Verification:** lint (JS+CSS) clean · breakpoint-check pass · check:overflow pass at
 360/576/768/992/1280/1920 on prototype + new pages. Git left untouched (commit/push is yours).
+
+---
+
+## 2026-08-29 — Auto breadcrumb (URL-derived), content-parity fixes
+
+**Breadcrumb is now auto-generated from the URL — authors no longer maintain it.**
+`blocks/hero-banner/hero-banner.js` rewritten: it builds the "Root › … › Current" trail from
+`window.location.pathname`, resolving each segment's human label from the site nav
+(`/nav.plain.html`, path→label map, cached), always prepending "Petrobras Biocombustível" → `/`.
+Last crumb is plain text; ancestors are links; separator " › " — matching the source markup and its
+content-column placement (unchanged CSS: `.hero-banner-breadcrumb`, aligned to the content grid at
+all breakpoints). Any authored breadcrumb paragraph left in content is auto-removed at decorate time
+(no duplication — verified). Falls back to a title-cased slug if a label isn't in the nav.
+Verified on a 4-level page: `Petrobras Biocombustível › Acesso à Informação › Participação Social ›
+Audiências Públicas`.
+
+**Content-parity fixes (importer over-capture).**
+- `participacao-social`: the import had wrongly added 3 subsections (Ouvidoria / Audiências Públicas /
+  Outras Ações, each with a "card saiba mais" SVG). The source page has ONLY the intro heading +
+  one paragraph (those three are separate CHILD pages). Removed the extra blocks + authored breadcrumb.
+- `perguntas-frequentes`: removed placeholder cruft ("Pergunta 1/Resposta 1, Pergunta 2/Resposta 2")
+  not present on the source (source = intro paragraph + FalaBR link only) + authored breadcrumb.
+- Audited all acesso-a-informacao pages for the same pattern (extra content h2s / "card saiba mais"):
+  no other over-captures — the remaining multi-h2 pages (acesso-a-informacao, receitas-e-despesas,
+  servico-…-sic hubs) are legitimate section-card landing pages that match the source.
+- `outras-informacoes` contains a "Lorem ipsum" block — verified this **also exists on the live
+  source** (an unfinished block there), so it's correct parity; left as-is.
+
+**Verified:** hero-banner JS lints clean · breakpoint-check pass · participacao-social now renders
+just the intro (1 h2, 1 para, 1 auto-breadcrumb) matching source. (a11y on hub pages still reports the
+pre-existing accordion `nested-interactive`/`target-size` from the sidebar `<a>`-in-`<summary>` — not
+introduced here.) Git left untouched.
+
+**Note on authored breadcrumbs in existing content:** the decorate step strips them at render, so the
+~45 older pages' stored breadcrumb paragraphs are harmless; new pages simply omit them. Not bulk-edited.
+
+---
+
+### 2026-08-30 — Header desktop positioning made pixel-perfect to source
+
+**Problem (user, comparing @1728px):** items in the desktop header were not aligned to the source —
+the brand sat far from the left edge, and the search bar was noticeably narrower than the source.
+
+**Root cause:** our `header nav` (desktop `@media (width >= 992px)`) was capped to a **centered
+`max-width: 1296px` track**, which at 1728px produced ~216px side gutters — so the brand started at
+x=216, not the source's 72. Separately the search pill was `220px` (and `content-box`, so its rendered
+box was even more off), vs the source's **373px** total box.
+
+**Source geometry (measured on live pbio.com.br from the rendered DOM):**
+- The header is **NOT** a centered capped track — it spans full width with a **fixed, asymmetric side
+  gutter: 72px left / 93px right** (brand left = 72 at both 1280 and 1728; search right-gutter ≈ 93).
+- Search pill is **373px** (border-box) at wide desktop (@1728), and is **fluid** — the source shrinks
+  it on narrower desktops (~195px @1280) rather than letting it overflow.
+
+**Fix (`blocks/header/header.css`, desktop block):**
+- `header nav`: `max-width: none; padding: 0 93px 0 72px;` (was `max-width: 1296px; padding: 0 24px`).
+- `header nav .nav-search`: `flex: 0 1 373px; width: 373px; max-width: 373px; min-width: 0;` and added
+  `box-sizing: border-box` to the base `.nav-search` rule so 373 is the *total* box (was content-box →
+  399). The `flex: 0 1` + `min-width:0` reproduces the source's fluid shrink so it never overflows.
+- `header nav .nav-tools`: `flex: 0 1 auto; min-width: 0;` so the tools cluster can shrink with search.
+
+**Verified (migrated vs source):**
+| viewport | brand left | search width | search right | right gutter | h-overflow |
+|---|---|---|---|---|---|
+| 1728 | 72 (src 72) ✅ | 373 (src 373) ✅ | 1635 (src 1635) ✅ | 93 (src 93) ✅ | none |
+| 1280 | 72 ✅ | 267 (fluid, src shrinks too) | — | 93 ✅ | none |
+| 992  | 72 ✅ | 362 (fluid) | — | 93 ✅ | none |
+
+**Gate:** `npx stylelint blocks/header/header.css` clean · `npm run lint` (only pre-existing errors in
+`tools/importer/convert-svg-to-png.js`, untouched here) · `breakpoint-check` pass · `check:overflow` on
+the publicidade page pass at 360/576/768/992/1280/1920 · visual confirmed @1728. Git left untouched.
+
+---
+
+### 2026-08-30 — Header accessibility toolbar (A+/A- pill + contrast) matched to source
+
+**Problem (user, @1728px):** the A+/A- font-size control and contrast toggle looked different from the
+source — most obviously the source pill has a **vertical divider line between A+ and A-** (ours had
+none), the pill/buttons were smaller, and the spacing to neighbours was tighter.
+
+**Source spec (measured on live pbio.com.br @1728 from the rendered DOM):**
+- Pill: 121×24px, 1px `rgb(215,215,215)` border, fully rounded. Each button ~59px, label 16px, black
+  text (only the *active* zoom direction fills grey `rgb(149,149,149)`).
+- Divider: a dedicated `<div class="division">` = **1px × 16px** `rgb(215,215,215)` line, centered
+  vertically between the two buttons (an inset line, NOT a full-height border).
+- Contrast toggle: 24×24 half-filled circle.
+- Gaps: **32px** pill→contrast, **54px** contrast→search.
+
+**Fix (`blocks/header/header.css`):**
+- `.nav-font-pill`: height 32→26; `.nav-font-btn`: `min-width` 36→58, padding `0 10`→`0 12`,
+  `font-size` 14→16, added `position: relative`.
+- Added `.nav-font-decrease::before` — the 1px×16px centered grey divider (was entirely missing).
+- `.nav-accessibility` gap 12→**32px** (pill→contrast).
+- Desktop `.nav-tools` gap 16→**54px** (contrast→search).
+
+**Verified (migrated vs source @1728):** pill 118 (src 121) · button 58 (src 59) · divider 1×16 grey ✅ ·
+label 16px ✅ · gap pill→contrast 32 ✅ · gap contrast→search 54 ✅ · contrast 24×24 ✅ · search 373×40
+@1262 ✅ · no h-overflow.
+
+**Gate:** `stylelint blocks/header/header.css` clean · `breakpoint-check` pass · `check:overflow` pass
+at 360/576/768/992/1280/1920 · visual confirmed @1728 (divider now present, proportions match). Git
+left untouched.
+
+---
+
+### 2026-08-30 — Header top-menu font size + right-grouping matched to source
+
+**Problem (user, @~1720px):** widgets differed in position/dimension/font. Full side-by-side
+measurement showed the pill/contrast/search already matched the source to the pixel, but the **top
+menu** (Portal Institucional / Acesso à Informação) was wrong on two counts:
+- font-size 14px vs source **20px** (line-height 30px) — text visibly smaller.
+- the menu was **centered** (right edge ~878, then a ~148px gap before the tools), whereas the source
+  **right-groups** it against the tools cluster (menu right ~1018, only ~5px to the A+/A- pill).
+
+**Source spec (measured @1720 on the live page):** brand l:72 · menu items 20px/30px, m1 l:629 r:911,
+m2 l:943 r:1018, item-gap 32 · gap menu→pill ~5 · pill 121×24 @1023 · contrast 24×24 @1176 · search
+373×40 @1254–1627.
+
+**Fix (`blocks/header/header.css`, `@media >= 992px`):**
+- `.nav-sections > ul > li > a`: font-size 14→**20px**, line-height 20→**30px**.
+- `header nav`: `gap: 0 32px` → **`gap: 0`** (the 32px inter-item gap was spacing the menu away from
+  the tools; item-to-item spacing inside the menu is handled by the `ul { gap: 32px }`).
+- `.nav-tools`: `margin-left: auto` → **`margin-left: 5px`**. The brand's existing `margin-right:auto`
+  now pushes the menu+tools as one right-aligned group, with the source's ~5px menu→pill gap.
+
+**Verified (migrated vs source @1720):** menu 20/30 ✅ · menu right 1021 (src 1018) ✅ · gap menu→pill
+5 (src 5) ✅ · pill 1026–1144 (src 1023–1144) ✅ · search 1254–1627 (src 1254–1627) ✅ · brand l:72 ✅ ·
+no h-overflow. At 1280 (the edge where the menu first shows): no overflow, menu→pill still 5px, search
+fluid-shrinks (source behaves the same).
+
+**Gate:** `stylelint blocks/header/header.css` clean · `breakpoint-check` pass · `check:overflow` pass
+360–1920 · visual confirmed @1720. Git left untouched.
+
+---
+
+### 2026-08-30 — Header positioning re-done via the SOURCE's flex model (not a centered grid)
+
+**Key finding (confirmed in source DevTools):** the source header is **NOT a CSS grid** and is **not a
+centered capped track**. `pbio.com.br`'s `div.navigation-items` is a **full-width flexbox**:
+`display:flex; justify-content:flex-end; width:100%` (1584px wide at ~1720 viewport → 72px gutters).
+Our migrated `header nav` was `display:flex` but **capped at `max-width:1296px` centered**, giving
+216px gutters — which is why brand/menu/search all sat too far inward. That cap was the root cause.
+
+**Fix (`blocks/header/header.css`, `@media >= 992px`) — positioning only, fonts/pill untouched so the
+hover/dropdown behavior stays exactly as baseline:**
+- `header nav`: removed `max-width:1296px`; set `max-width:none`, `gap:0`, `padding:0 93px 0 72px`
+  (source's asymmetric gutter: 72 left / 93 right). Brand keeps its `margin-right:auto` → pinned left,
+  menu+tools group right (mirrors the source `justify-content:flex-end`).
+- `.nav-tools`: `margin-left:auto`→`32px`, `flex:0 0 auto`→`0 1 auto` + `min-width:0`, `gap 16→24`.
+- `.nav-search`: fixed 220→`flex:0 1 373px; width/max-width:373px; min-width:0` (fluid shrink).
+- base `.nav-search`: added `box-sizing:border-box` so 373 is the TOTAL box (was content-box → 399).
+
+**Verified (migrated vs source @1720):** brand left 72 ✅ · search 373×@1254–1627 ✅ · right gutter 93
+✅ · no h-overflow. Hover megamenu on "Acesso à Informação" opens correctly (teal accent intact).
+At 1280: no overflow, brand 72, gutter 93, search fluid-shrinks (291px) — source behaves the same.
+Menu font + A+/A- pill left at baseline (not chased) so dropdown/hover unchanged.
+
+**Gate:** `stylelint blocks/header/header.css` clean · `breakpoint-check` pass · `check:overflow` pass
+360–1920 · hover verified · visual confirmed @1720. Git left untouched. Logo positioning kept (good).
+
+---
+
+### 2026-08-30 — A+/A- pill widget dimensions matched to source (divider, height, label)
+
+**Problem (user):** the A+/A- font-size widget looked wrong vs source — smaller, taller, no divider.
+
+**Source spec (measured @1720):** pill 121×24 **border-box**, 1px grey border, fully rounded; each
+button 59px; label **16px / weight 600**, black; a **2px × 16px** `rgb(215,215,215)` vertical divider
+between A+ and A-; active button fills `rgb(149,149,149)`. Contrast toggle 24×24 (already matched).
+
+**Fix (`blocks/header/header.css`, `.nav-font-*` — self-contained widget CSS, no dropdown/hover
+touched):** pill `box-sizing:border-box`, height 32→24; `.nav-font-btn` min-width 36→58, padding
+`0 10`→`0 12`, font 14/400 → **16/600**, color→black; added `.nav-font-decrease::before` (the 2×16
+grey divider that was missing).
+
+**Verified (migrated vs source @1720):** pill 118×24 (src 121×24) ✅ · button 58 (src 59) ✅ · label
+16/600 ✅ · divider 2×16 grey ✅ · no h-overflow. `stylelint` clean · `breakpoint-check` pass ·
+`check:overflow` pass 360–1920. Git left untouched.
+
+---
+
+### 2026-08-30 — Header widget font/color polish (search text + A+/A- color)
+
+**Problem (user):** widgets still differed in font/color — A+/A- looked too black; the "Buscar"
+search placeholder was much smaller than the source's.
+
+**Source spec (measured @1720):** A+/A- label grey **#373737** (weight 600, 16px); search input/
+placeholder **18px** text, input color #373737, placeholder grey **#757575**.
+
+**Fix (`blocks/header/header.css`):**
+- `.nav-font-btn` color `rgb(0 0 0)` → **`rgb(55 55 55)`** (source grey, not pure black).
+- `.nav-search input` font-size 14 → **18px**; added `::placeholder { color: rgb(117 117 117) }`.
+
+**Verified (@1720):** A+/A- #373737 ✅ · search font 18px ✅ · placeholder #757575 ✅ · no h-overflow.
+`stylelint` clean · `breakpoint-check` pass · `check:overflow` 360–1920 pass. Dropdown/hover untouched.
+Git left untouched.
+
+---
+
+### 2026-08-30 — Brightness (contrast) toggle rebuilt as source's two-circle glyph
+
+**Problem (user):** the brightness widget was a single ring; the source is TWO concentric circles —
+an outer ring with a smaller half-filled inner circle inside (visible gap between them).
+
+**Source structure (DevTools):** `.high-contrast-icon` = 24×24 outer ring (1px `--color-neutral-500`
+≈ #757575, 50% radius) containing a separate `.inner-circle` 16×16 half-filled #373737 (an inline SVG
+with `<circle r=32>` outer + `<circle r=15.5 stroke=white>` inner + half-fill path).
+
+**Fix (`blocks/header/header.css`, `.nav-contrast-toggle` background SVG):** replaced the single
+thick ring (r=10, stroke-width 2 + half fill) with a two-circle glyph in viewBox 0 0 24 24:
+outer `circle r=11.5 stroke #757575 sw=1`, inner `circle r=8 stroke #373737 sw=1`, plus the inner
+right-half fill `path M12 4 A8 8 0 0 1 12 20 Z #373737`. `.active` variant uses the same two circles
+in white for high-contrast mode.
+
+**Verified (@1720):** toggle now shows outer ring + inner half-filled circle matching source; 24×24
+box unchanged. `stylelint` clean · `breakpoint-check` pass · `check:overflow` 360–1920 pass. Dropdown/
+hover untouched. Git left untouched.
+
+---
+
+### 2026-08-30 — Brightness toggle + search magnifier refined to source
+
+**Problem (user):** brightness glyph still differed — the ring gap and the filled half were wrong;
+the search magnifier was too light.
+
+**Fixes (`blocks/header/header.css`):**
+- `.nav-contrast-toggle`: instead of drawing both circles in one SVG, mirror the source DOM — the
+  BUTTON is now the outer ring (`border:1px solid #757575; border-radius:50%; box-sizing:border-box`,
+  24×24), and the background SVG is just the 16px inner circle (viewBox 0 0 16, `circle r=7` + a
+  **left-half** fill `path M8 1 A7 7 0 0 0 8 15 Z`). This gives the real ~3px ring→inner gap and puts
+  the dark half on the LEFT, matching source. `.active` mirrors it in white (border + inner).
+- `.nav-search-submit`: magnifier stroke `#373737`→**`#6B6C7E`** (source Clay 'search' colour) and
+  `background-size:22px` so it reads slightly bolder like the source.
+
+**Verified (@1720):** toggle 24×24, 1px #757575 ring, 16px inner left-half fill, visible gap ✅ ·
+magnifier #6B6C7E ✅ · no h-overflow. `stylelint` clean · `breakpoint-check` pass · `check:overflow`
+360–1920 pass. Dropdown/hover untouched. Git left untouched.
+
+---
+
+### 2026-08-30 — Brightness inner circle: complete dark ring + solid half (was missing outline)
+
+**Problem (user):** the inner circle had no full black border — only a filled half showed; the empty
+half's ring was too faint to read (1px stroke on a 16px circle).
+
+**Root cause (confirmed by enlarging our glyph 8×):** inner SVG used `circle r=7 stroke-width=1` — the
+outline all but vanished on the unfilled half, so it didn't look like a complete bordered circle.
+
+**Source structure (DevTools):** `.high-contrast-icon` outer 24px ring; `.inner-circle` 16px with
+`.left`/`.right` halves — a full-outline circle with one half solid.
+
+**Fix (`blocks/header/header.css` `.nav-contrast-toggle`):** inner SVG now `circle r=6.5
+stroke-width=1.5` (complete #373737 ring, clearly visible on BOTH halves) + left-half fill
+`path M8 2 A6 6 0 0 0 8 14 Z`. `.active` mirrors it white. Outer 24px grey button-border ring
+unchanged.
+
+**Verified (enlarged 8×):** full dark ring visible all around + solid left half = proper brightness
+half-moon, matching source. `stylelint` clean · `breakpoint-check` pass · `check:overflow` 360–1920
+pass. Dropdown/hover untouched. Git left untouched.
+
+---
+
+### 2026-08-30 — Brightness inner circle rebuilt with REAL CSS (SVG stroke was invisible at 16px)
+
+**Why the prior fix looked like "no change":** the inner circle was an inline SVG whose `stroke-width`
+(1 → 1.5 in a 16-unit viewBox) rendered sub-pixel once scaled down to the real 16px background — the
+outline ring effectively vanished at actual size (only visible when artificially enlarged). Bumping
+the SVG stroke did nothing perceptible on the real header.
+
+**Real fix (`blocks/header/header.css` `.nav-contrast-toggle`):** replaced the background-SVG inner
+circle with a `::before` pseudo-element drawn in REAL CSS — a 16px element with `border:1px solid
+#373737; border-radius:50%` (the COMPLETE ring, always crisp) and the LEFT half filled via
+`background: linear-gradient(to right, #373737 0 50%, transparent 50% 100%)`. `.active` mirrors it in
+white. Outer 24px grey button-ring unchanged; button is now flex-centred to hold the pseudo.
+
+**Verified (enlarged 8× AND at real 16px):** full dark ring on both halves + solid left half.
+`stylelint` clean · `breakpoint-check` pass · `check:overflow` 360–1920 pass. Dropdown/hover untouched.
+Git left untouched.

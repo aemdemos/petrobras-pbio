@@ -1,0 +1,157 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - navigation [ref=e4]:
+      - paragraph [ref=e6]:
+        - link "Petrobras Biocombustível" [ref=e7] [cursor=pointer]:
+          - /url: https://main--ema-petrobras-pbio--meejain.aem.live/
+      - list [ref=e9]:
+        - listitem [ref=e10] [cursor=pointer]:
+          - link "Portal Institucional" [ref=e11] [cursor=pointer]:
+            - /url: https://main--ema-petrobras-pbio--meejain.aem.live/institucional
+          - text: +
+        - listitem [ref=e12] [cursor=pointer]:
+          - link "Acesso à Informação" [ref=e13] [cursor=pointer]:
+            - /url: https://main--ema-petrobras-pbio--meejain.aem.live/acesso-a-informacao
+          - text: + + + + + + + +
+      - generic [ref=e14]:
+        - generic [ref=e15]:
+          - generic [ref=e16]:
+            - button "Aumentar fonte" [ref=e17] [cursor=pointer]: A+
+            - button "Diminuir fonte" [ref=e18] [cursor=pointer]: A-
+          - button "Ativar alto contraste" [ref=e19] [cursor=pointer]
+        - search [ref=e20]:
+          - searchbox "Campo de pesquisa" [ref=e21]
+          - button "Buscar" [ref=e22] [cursor=pointer]
+  - main [ref=e23]:
+    - generic [ref=e26]:
+      - 'img "Tanques da Usina de Biodiesel de Candeias (BA). Foto: André Valentim" [ref=e30]'
+      - generic [ref=e32]:
+        - paragraph [ref=e33]:
+          - link "Petrobras Biocombustível" [ref=e34] [cursor=pointer]:
+            - /url: /
+          - text: ›
+          - link "Acesso à Informação" [ref=e35] [cursor=pointer]:
+            - /url: /acesso-a-informacao
+          - text: › Ações e Programas
+        - heading "Ações e Programas" [level=1] [ref=e36]
+    - generic [ref=e37]:
+      - generic [ref=e41]:
+        - heading "Acesso à Informação" [level=2] [ref=e44]
+        - generic [ref=e47]:
+          - group [ref=e48]:
+            - paragraph [ref=e50] [cursor=pointer]:
+              - link "Institucional" [ref=e51] [cursor=pointer]:
+                - /url: /acesso-a-informacao/institucional
+          - group [ref=e52]:
+            - paragraph [ref=e54] [cursor=pointer]:
+              - link "Ações e Programas" [ref=e55] [cursor=pointer]:
+                - /url: /acesso-a-informacao/acoes-e-programas
+          - group [ref=e56]:
+            - paragraph [ref=e58] [cursor=pointer]:
+              - link "Participação Social" [ref=e59] [cursor=pointer]:
+                - /url: /acesso-a-informacao/participacao-social
+          - group [ref=e60]:
+            - paragraph [ref=e62] [cursor=pointer]:
+              - link "Auditorias" [ref=e63] [cursor=pointer]:
+                - /url: /acesso-a-informacao/auditorias
+          - group [ref=e64]:
+            - paragraph [ref=e66] [cursor=pointer]:
+              - link "Convênios e Transferências" [ref=e67] [cursor=pointer]:
+                - /url: /acesso-a-informacao/convenios-e-transferencias
+          - group [ref=e68]:
+            - paragraph [ref=e70] [cursor=pointer]:
+              - link "Receitas e Despesas" [ref=e71] [cursor=pointer]:
+                - /url: /acesso-a-informacao/receitas-e-despesas
+          - group [ref=e72]:
+            - paragraph [ref=e74] [cursor=pointer]:
+              - link "Licitações e Contratos" [ref=e75] [cursor=pointer]:
+                - /url: /acesso-a-informacao/licitacoes-e-contratos
+          - group [ref=e76]:
+            - paragraph [ref=e78] [cursor=pointer]:
+              - link "Empregados Públicos" [ref=e79] [cursor=pointer]:
+                - /url: /acesso-a-informacao/empregados-publicos
+          - group [ref=e80]:
+            - paragraph [ref=e82] [cursor=pointer]:
+              - link "Informações Classificadas" [ref=e83] [cursor=pointer]:
+                - /url: /acesso-a-informacao/informacoes-classificadas
+          - group [ref=e84]:
+            - paragraph [ref=e86] [cursor=pointer]:
+              - link "Serviço de Informação ao Cidadão - SIC" [ref=e87] [cursor=pointer]:
+                - /url: /acesso-a-informacao/servico-de-informacao-ao-cidadao-sic
+          - group [ref=e88]:
+            - paragraph [ref=e90] [cursor=pointer]:
+              - link "Perguntas Frequentes" [ref=e91] [cursor=pointer]:
+                - /url: /acesso-a-informacao/perguntas-frequentes
+          - group [ref=e92]:
+            - paragraph [ref=e94] [cursor=pointer]:
+              - link "Dados Abertos" [ref=e95] [cursor=pointer]:
+                - /url: /acesso-a-informacao/dados-abertos
+          - group [ref=e96]:
+            - paragraph [ref=e98] [cursor=pointer]:
+              - link "Sanções Administrativas" [ref=e99] [cursor=pointer]:
+                - /url: /acesso-a-informacao/sancoes-administrativas
+          - group [ref=e100]:
+            - paragraph [ref=e102] [cursor=pointer]:
+              - link "Transparência e Prestação de Contas" [ref=e103] [cursor=pointer]:
+                - /url: /acesso-a-informacao/transparencia-e-prestacao-de-contas
+      - generic [ref=e106]:
+        - heading "Ações e Programas" [level=2] [ref=e107]
+        - paragraph [ref=e108]: Em razão de nossa natureza de sociedade de economia mista, não realizamos diretamente programas, projetos e ações com fins de políticas públicas de desenvolvimento.
+        - paragraph [ref=e109]:
+          - text: Também não desenvolvemos programas, ações, projetos e atividades que resultem em renúncias de receitas, assim como aqueles financiados pelo Fundo de Amparo ao Trabalhador (FAT).
+          - text: É importante informar que a Petrobras Biocombustível, na qualidade de sociedade de economia mista, que explora atividade econômica e, portanto, não presta serviços públicos, não possui a Carta de Serviços prevista no artigo 7º da Lei nº 13.460, de 26 de junho de 2017 e no art. 11 do Decreto nº 9.904, de 17 de julho de 2017. Por esse motivo, não realizamos Pesquisa de Satisfação e, portanto, não divulgamos nem resultados, nem ranking, conforme determina o art. 23, da Lei nº 13.460 de 26 de junho de 2017.
+          - text: Enquanto subsidiária integral, a Petrobras Biocombustível atua em alinhamento ao planejamento estratégico de nossa controladora, a Petrobras.
+        - paragraph [ref=e110]:
+          - strong [ref=e111]: Plano Estratégico
+          - text: Conheça
+          - link "aqui" [ref=e112] [cursor=pointer]:
+            - /url: https://petrobras.com.br/pt/quem-somos/plano-estrategico?_gl=1*du6itf*_gcl_aw*R0NMLjE3MjAwOTc1NDAuQ2p3S0NBandrSm0wQmhCeEVpd0F3VDFBWEdzZmQ1QVdIajFrZm8xTnk1ZlBCbDNFcS1sS2V6Z196Z2tWUHJZVXdrX19Xa2ROZVlPb3VSb0NvNWNRQXZEX0J3RQ..*_gcl_au*MTA0NzQwODM4Ni4xNzE1MTk1OTc3*_ga*NjA2NzMwNDMyLjE3MDgzNjI2MTU.*_ga_541M7E63FE*MTcyMjYyNDk5My41ODkuMS4xNzIyNjI2NjY4LjUyLjAuMA..
+          - text: as estratégias de negócio, propósito, valores, visão e direcionadores de nossa controladora.
+        - paragraph [ref=e113]:
+          - strong [ref=e114]: Plano Plurianual
+          - text: Conheça aqui o
+          - link "Plano Plurianual 2024-2027" [ref=e115] [cursor=pointer]:
+            - /url: https://transparencia.petrobras.com.br/web/portal-de-transparencia/acoes-programas/programas-finalisticos
+          - text: aprovado pela Lei 14.802/2024.
+  - contentinfo [ref=e116]:
+    - generic [ref=e118]:
+      - generic [ref=e120]:
+        - paragraph [ref=e121]: "Você está em: Petrobras Biocombustíveis"
+        - generic [ref=e122]:
+          - paragraph [ref=e123]: "Acesse também:"
+          - list [ref=e124]:
+            - listitem [ref=e125]:
+              - link "INVESTIDORES" [ref=e126] [cursor=pointer]:
+                - /url: https://main--ema-petrobras-pbio--meejain.aem.live/
+            - listitem [ref=e127]:
+              - link "IMPRENSA" [ref=e128] [cursor=pointer]:
+                - /url: https://main--ema-petrobras-pbio--meejain.aem.live/
+            - listitem [ref=e129]:
+              - link "ACESSO À INFORMAÇÃO" [ref=e130] [cursor=pointer]:
+                - /url: https://main--ema-petrobras-pbio--meejain.aem.live/
+            - listitem [ref=e131]:
+              - link "FORNECEDORES" [ref=e132] [cursor=pointer]:
+                - /url: https://main--ema-petrobras-pbio--meejain.aem.live/
+            - listitem [ref=e133]:
+              - link "OUTROS CANAIS" [ref=e134] [cursor=pointer]:
+                - /url: https://main--ema-petrobras-pbio--meejain.aem.live/
+        - generic [ref=e135]:
+          - img "Acesso à Informação" [ref=e136]
+          - generic [ref=e137]:
+            - paragraph [ref=e138]: Acesso à Informação
+            - paragraph [ref=e139]:
+              - link "Portal da Transparência" [ref=e140] [cursor=pointer]:
+                - /url: https://main--ema-petrobras-pbio--meejain.aem.live/
+      - generic [ref=e141]:
+        - list [ref=e142]:
+          - listitem [ref=e143] [cursor=pointer]:
+            - link "Privacidade e Dados Pessoais" [ref=e144] [cursor=pointer]:
+              - /url: https://petrobras.com.br/privacidade-protecao-de-dados
+          - listitem [ref=e145] [cursor=pointer]:
+            - link "Definições de Cookies" [ref=e146] [cursor=pointer]:
+              - /url: https://main--ema-petrobras-pbio--meejain.aem.live/
+        - paragraph [ref=e147]: © Copyright Petrobras Biocombustíveis 2024. Todos os direitos reservados.
+```
